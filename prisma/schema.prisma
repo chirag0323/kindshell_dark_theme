@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum Membership {
+  FREE
+  PRO
+  ELITE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String?
+  role         Role          @default(STUDENT)
+  membership   Membership    @default(FREE)
+  enrollments  Enrollment[]
+  progress     Progress[]
+  certificates Certificate[]
+  applications Application[]
+  bookings     Booking[]
+  posts        ForumPost[]
+  createdAt    DateTime      @default(now())
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  description String
+  published   Boolean      @default(false)
+  modules     Module[]
+  enrollments Enrollment[]
+}
+
+model Module {
+  id       String   @id @default(cuid())
+  title    String
+  position Int
+  courseId String
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons  Lesson[]
+}
+
+model Lesson {
+  id       String     @id @default(cuid())
+  title    String
+  content  String?
+  videoUrl String?
+  position Int
+  moduleId String
+  module   Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress Progress[]
+}
+
+model Enrollment {
+  id       String           @id @default(cuid())
+  userId   String
+  courseId String
+  status   EnrollmentStatus @default(ACTIVE)
+  user     User             @relation(fields: [userId], references: [id])
+  course   Course           @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model Progress {
+  id        String  @id @default(cuid())
+  userId    String
+  lessonId  String
+  completed Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id])
+  lesson    Lesson  @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId])
+}
+
+model Certificate {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  courseTitle String
+  issuedAt    DateTime @default(now())
+}
+
+model Job {
+  id           String        @id @default(cuid())
+  title        String
+  country      String
+  location     String
+  description  String
+  published    Boolean       @default(true)
+  applications Application[]
+}
+
+model Application {
+  id     String @id @default(cuid())
+  userId String
+  jobId  String
+  status String @default("SAVED")
+  user   User   @relation(fields: [userId], references: [id])
+  job    Job    @relation(fields: [jobId], references: [id])
+
+  @@unique([userId, jobId])
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  userId    String?
+  startsAt  DateTime
+  status    String   @default("PENDING")
+  name      String
+  email     String
+  interest  String
+  message   String
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  excerpt     String
+  body        String
+  category    String
+  publishedAt DateTime?
+}
+
+model Testimonial {
+  id       String  @id @default(cuid())
+  name     String
+  quote    String
+  role     String
+  featured Boolean @default(false)
+}
+
+model ForumPost {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  category  String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
