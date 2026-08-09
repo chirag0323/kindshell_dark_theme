@@ -11,5 +11,5 @@ if (process.platform === "win32") {
 
 const nextCli = resolve("node_modules/next/dist/bin/next");
 const command = process.argv[2] || "build";
-const result = spawnSync(process.execPath, [nextCli, command], { env, stdio: "inherit" });
+const result = spawnSync(process.execPath, [nextCli, command, ...process.argv.slice(3)], { env, stdio: "inherit" });
 process.exit(result.status ?? 1);
