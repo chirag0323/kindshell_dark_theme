@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/build.mjs dev",
     "build": "node scripts/build.mjs",
+    "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint"
   },
